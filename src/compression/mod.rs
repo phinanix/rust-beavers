@@ -1009,9 +1009,9 @@ pub fn glue_match<P: Phase, S: Eq + Clone + Debug>(
     RuleEnd::Side(_end_state, Dir::R, end_tape) => {
       let left_over = match_vecs(&end_tape, &start_left)?;
       let mut right_over_vec = start_right.clone();
-      // dbg!(&right_over_vec);
+      dbg!(&right_over_vec);
       extend_compressed(&mut right_over_vec, vec![(start_head.clone(), 1.into())], Dir::R);
-      // dbg!(&right_over_vec);
+      dbg!(&right_over_vec);
       let right_over = Some(Leftover::Start(right_over_vec));
       let starts = get_starts(&left_over, &right_over);
       let ends = get_ends(&left_over, &right_over);
@@ -1692,14 +1692,17 @@ pub fn extend_compressed<S: Debug + Eq + Clone, V: VarLike>(
   // last_pos_in_vec is where a thing was consumed. so second_vec_start_point is either the same as 
   // last_pos_in_vec, if not the whole thing was consumed, or one more, if the whole thing was consumed
   let second_vec_idx = last_pos_in_vec.checked_sub(half_tape.len()).unwrap();
-  let second_vec_start_point = if half_tape[second_vec_idx].1.get_const() == last_pos_in_multi + 1 {
+  // 23 aug 2025: I don't think this following line can be correct 
+
+  // (why are we indexing half_tape with second_vec_idx?) but idk 
+  let second_vec_start_point = if new_vec[second_vec_idx].1.get_const() == last_pos_in_multi + 1 {
     second_vec_idx + 1
   } else {
     second_vec_idx
   };
   let len_first_vec_stuff = half_tape.len() - (last_repeat_pos + 1);
   half_tape.truncate(last_repeat_pos + 1);
-
+  dbg!(&half_tape); 
   let old_second_vec_start_point =
   (usize::from(copies_found) * last_repeat_sym.len()) - len_first_vec_stuff;
   dbg!(second_vec_idx, old_second_vec_start_point, second_vec_start_point);
@@ -2478,6 +2481,22 @@ pub fn analyze_machine(machine: &SmallBinMachine, num_steps: u32) {
     phase: A   |>F<| (<TF>, 2 + 1*x_0)
     into:
     phase: B  (T, 5 + 2*x_0) |> 
+
+    you should really write a test for this. 
+    but while digging, it is clear that starts as calculated in glue_rules is wrong
+    it's (None, T (TF, 2+x)) when it should just be (None, (TF, 2+x))
+
+    right_over_vec in glue_match is correctly calculated as 
+    F (TF, 1+x) [extend_compressed] T
+    but the answer produced is 
+    T (TF, 2+x) 
+    instead of the correct
+    (TF, 2+x) 
+
+    I believe the diff I made (and labelled 23 aug 2025) in extend_compressed
+    is the fix necessary; and it does produce the correct answer in this case. 
+    but also write some tests! check your thing works!
+
    */
 }
 
