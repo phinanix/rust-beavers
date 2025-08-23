@@ -2450,6 +2450,10 @@ pub fn analyze_machine(machine: &SmallBinMachine, num_steps: u32) {
     phase: A  <| (<TF>, 2 + 1*x_0) (T, 1) (F, 1)
 
     which is wrong
+
+    23 aug 25 
+    backread some of this repo. something is fucky in the git history around 29127a626c23b2548794170c0ec21ed8cc9242cf
+    maybe investigate in the future
    */
 }
 
