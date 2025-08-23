@@ -2454,6 +2454,30 @@ pub fn analyze_machine(machine: &SmallBinMachine, num_steps: u32) {
     23 aug 25 
     backread some of this repo. something is fucky in the git history around 29127a626c23b2548794170c0ec21ed8cc9242cf
     maybe investigate in the future
+
+    reloading state
+    machine 0 has var issue, ignore for now
+    machine 1 has correceness issue 
+    it's the very first append, the rule produced after that is wrong 
+    
+    cur rule:
+    phase: A   |>F<| 
+    into:
+    phase: B  (T, 1) |> 
+    gluing on:
+    phase: B   |>T<| (F, 1) (<TF>, 1 + 1*x_0)
+    into:
+    phase: B  (T, 4 + 2*x_0) |> 
+    i:1
+    cur rule:
+    phase: A   |>F<| (T, 1) (<TF>, 2 + 1*x_0)
+    into:
+    phase: B  (T, 5 + 2*x_0) |> 
+
+    however this is wrong. the correct answer is 
+    phase: A   |>F<| (<TF>, 2 + 1*x_0)
+    into:
+    phase: B  (T, 5 + 2*x_0) |> 
    */
 }
 
@@ -2719,6 +2743,7 @@ mod test {
   #[test]
   fn test_chain_rule() {
     /*
+    // this is the incorrect output 
     we succeeded at gluing! we got:
     phase: B   |>T<| (F, 1)
     into:
@@ -2728,6 +2753,11 @@ mod test {
     into:
     phase: B  (<TT>, 1 + 1*x_0) |>
 
+
+    // the correct output 
+    phase: B   |>T<| (F, 1) (<TF>, 1 + 1*x_0)
+    into:
+    phase: B  (<TT>, 2 + 1*x_0) |>
      */
     let start_str = "phase: B   |>T<| (F, 1)";
     let start = config_to_cconfig(parse_exact(parse_config(start_str)));
@@ -2738,6 +2768,7 @@ mod test {
     let chained_rule_str = format!("{}", chained_rule);
     let ans_str =
       "phase: B   |>T<| (F, 1) (<TF>, 1 + 1*x_0)\ninto:\nphase: B  (<TT>, 2 + 1*x_0) |> ";
+    println!("\n\nbtw future seraphina this test failure is legit\n\n");
     assert_eq!(chained_rule_str, ans_str);
   }
 }
